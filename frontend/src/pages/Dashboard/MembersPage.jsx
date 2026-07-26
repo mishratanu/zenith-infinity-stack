@@ -99,20 +99,20 @@ const MemberFormModal = ({ isOpen, onClose, onSaved, editMember }) => {
     >
       <div className="space-y-4">
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm flex items-start gap-2">
+          <div className="bg-[#00E5A8]/10 border border-[#00E5A8]/25 rounded-xl px-4 py-3 text-[#00E5A8] text-sm flex items-start gap-2">
             <HiOutlineX size={16} className="mt-0.5 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <div>
-          <label className={labelCls}>Full Name <span className="text-red-400">*</span></label>
+          <label className={labelCls}>Full Name <span className="text-[#00E5A8]">*</span></label>
           <input className={inputCls} placeholder="Alex Johnson" value={form.name} onChange={set('name')} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>Email <span className="text-red-400">*</span></label>
+            <label className={labelCls}>Email <span className="text-[#00E5A8]">*</span></label>
             <input className={inputCls} type="email" placeholder="alex@email.com" value={form.email} onChange={set('email')} />
           </div>
           <div>
@@ -123,7 +123,7 @@ const MemberFormModal = ({ isOpen, onClose, onSaved, editMember }) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>Membership Plan <span className="text-red-400">*</span></label>
+            <label className={labelCls}>Membership Plan <span className="text-[#00E5A8]">*</span></label>
             <select className={inputCls} value={form.plan} onChange={set('plan')}>
               <option value="Basic">Basic — $29/mo</option>
               <option value="Standard">Standard — $49/mo</option>
@@ -132,7 +132,7 @@ const MemberFormModal = ({ isOpen, onClose, onSaved, editMember }) => {
             </select>
           </div>
           <div>
-            <label className={labelCls}>Status <span className="text-red-400">*</span></label>
+            <label className={labelCls}>Status <span className="text-[#00E5A8]">*</span></label>
             <select className={inputCls} value={form.status} onChange={set('status')}>
               <option value="Active">Active</option>
               <option value="Expired">Expired</option>
@@ -179,7 +179,7 @@ const DeleteConfirmModal = ({ member, onClose, onDeleted }) => {
           <Button
             onClick={handleDelete}
             disabled={deleting}
-            className="!bg-red-500/20 !text-red-400 hover:!bg-red-500/30 !border-red-500/30"
+            className="!bg-[#00E5A8]/10 !text-[#00E5A8] hover:!bg-[#00E5A8]/30 !border-[#00E5A8]/25"
           >
             {deleting ? 'Deleting…' : 'Delete Member'}
           </Button>
@@ -188,7 +188,7 @@ const DeleteConfirmModal = ({ member, onClose, onDeleted }) => {
     >
       <div className="space-y-3">
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm">{error}</div>
+          <div className="bg-[#00E5A8]/10 border border-[#00E5A8]/25 rounded-xl px-4 py-3 text-[#00E5A8] text-sm">{error}</div>
         )}
         <p className="text-slate-300 text-sm">
           Are you sure you want to delete <span className="text-white font-semibold">{member?.name}</span>?
@@ -319,7 +319,7 @@ const MembersPage = () => {
           </button>
           <button
             onClick={() => setDeleteMember(row)}
-            className="px-3 py-1 text-xs bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors flex items-center gap-1"
+            className="px-3 py-1 text-xs bg-[#00E5A8]/10 text-[#00E5A8] hover:bg-[#00E5A8]/10 rounded-lg transition-colors flex items-center gap-1"
           >
             <HiOutlineTrash size={12} /> Delete
           </button>
@@ -350,9 +350,9 @@ const MembersPage = () => {
 
         {/* Fetch error */}
         {fetchError && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-2xl px-5 py-4 text-red-400 text-sm flex items-center justify-between">
+          <div className="bg-[#00E5A8]/10 border border-[#00E5A8]/25 rounded-2xl px-5 py-4 text-[#00E5A8] text-sm flex items-center justify-between">
             <span>{fetchError}</span>
-            <button onClick={fetchMembers} className="text-xs underline ml-4 hover:text-red-300">Retry</button>
+            <button onClick={fetchMembers} className="text-xs underline ml-4 hover:text-[#4AE5BE]">Retry</button>
           </div>
         )}
 
@@ -484,7 +484,7 @@ const MembersPage = () => {
                 size="sm"
                 variant="ghost"
                 onClick={() => { setViewMember(null); setDeleteMember(viewMember); }}
-                className="!text-red-400 hover:!bg-red-500/10"
+                className="!text-[#00E5A8] hover:!bg-[#00E5A8]/10"
               >
                 Delete Member
               </Button>

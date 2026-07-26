@@ -25,7 +25,7 @@ const calcStrength = (pw) => {
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { score, label: 'Weak',   color: 'bg-red-500' };
+  if (score <= 1) return { score, label: 'Weak',   color: 'bg-[#00E5A8]' };
   if (score <= 2) return { score, label: 'Fair',   color: 'bg-amber-500' };
   if (score <= 3) return { score, label: 'Good',   color: 'bg-yellow-400' };
   if (score <= 4) return { score, label: 'Strong', color: 'bg-emerald-400' };
@@ -76,7 +76,7 @@ const ResetPasswordPage = () => {
   if (tokenMissing) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-red-500/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-[#00E5A8]/5 blur-3xl pointer-events-none" />
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -89,9 +89,9 @@ const ResetPasswordPage = () => {
             </div>
             <span className="font-bold text-white text-xl tracking-tight">GymFlow</span>
           </Link>
-          <div className="glass rounded-2xl p-8 text-center border border-red-500/20">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-5">
-              <HiOutlineExclamationCircle className="text-red-400" size={36} />
+          <div className="glass rounded-2xl p-8 text-center border border-[#00E5A8]/20">
+            <div className="w-16 h-16 rounded-full bg-[#00E5A8]/10 flex items-center justify-center mx-auto mb-5">
+              <HiOutlineExclamationCircle className="text-[#00E5A8]" size={36} />
             </div>
             <h2 className="text-2xl font-bold text-white mb-3">Invalid Reset Link</h2>
             <p className="text-slate-400 text-sm leading-relaxed mb-6">
@@ -187,7 +187,7 @@ const ResetPasswordPage = () => {
                 <motion.div
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-2"
+                  className="mb-5 px-4 py-3 rounded-xl bg-[#00E5A8]/10 border border-[#00E5A8]/25 text-[#00E5A8] text-sm flex items-start gap-2"
                 >
                   <HiOutlineExclamationCircle size={16} className="flex-shrink-0 mt-0.5" />
                   {serverError}
@@ -237,7 +237,7 @@ const ResetPasswordPage = () => {
                         ))}
                       </div>
                       <p className={`text-xs ${
-                        strength.score <= 1 ? 'text-red-400' :
+                        strength.score <= 1 ? 'text-[#00E5A8]' :
                         strength.score <= 2 ? 'text-amber-400' :
                         strength.score <= 3 ? 'text-yellow-400' :
                         'text-emerald-400'

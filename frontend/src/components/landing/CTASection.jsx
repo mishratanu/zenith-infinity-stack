@@ -8,8 +8,8 @@ const CTASection = () => {
   const { ref, isVisible } = useAnimateOnScroll(0.1);
 
   return (
-    <section className="py-24 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-32 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <motion.div
           ref={ref}
           initial={{ opacity: 0, y: 40 }}

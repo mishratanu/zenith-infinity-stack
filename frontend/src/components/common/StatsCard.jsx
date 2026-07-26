@@ -42,7 +42,7 @@ const StatsCard = ({
         </div>
         {change !== undefined && (
           <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${
-            isPositive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
+            isPositive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-[#00E5A8]/10 text-[#00E5A8]'
           }`}>
             {isPositive ? <HiArrowUp size={12} /> : <HiArrowDown size={12} />}
             {Math.abs(change)}%

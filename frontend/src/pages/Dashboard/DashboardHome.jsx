@@ -46,10 +46,10 @@ const ACTIVITY_COLORS = {
   checkin: 'text-emerald-400 bg-emerald-500/10',
   checkout: 'text-slate-400 bg-slate-700/50',
   payment: 'text-blue-400 bg-blue-500/10',
-  new_member: 'text-purple-400 bg-purple-500/10',
+  new_member: 'text-[#7C3AED] bg-[#7C3AED]/10',
   renewal: 'text-amber-400 bg-amber-500/10',
   plan_change: 'text-cyan-400 bg-cyan-500/10',
-  trainer: 'text-rose-400 bg-rose-500/10',
+  trainer: 'text-[#7C3AED] bg-[#7C3AED]/10',
 };
 
 const DashboardHome = () => {
@@ -59,7 +59,7 @@ const DashboardHome = () => {
     { title: 'Total Members', value: STATS.totalMembers, change: STATS.memberGrowth, icon: <HiOutlineUsers size={22} />, color: '#10B981', format: 'number' },
     { title: "Today's Attendance", value: STATS.todayAttendance, change: STATS.attendanceGrowth, icon: <HiOutlineClipboardCheck size={22} />, color: '#3B82F6', format: 'number' },
     { title: 'Monthly Revenue', value: STATS.monthlyRevenue, change: STATS.revenueGrowth, icon: <HiOutlineCash size={22} />, color: '#F59E0B', format: 'currency', prefix: '$' },
-    { title: 'Active Memberships', value: STATS.activeMemberships, change: STATS.membershipGrowth, icon: <HiOutlineCreditCard size={22} />, color: '#8B5CF6', format: 'number' },
+    { title: 'Active Memberships', value: STATS.activeMemberships, change: STATS.membershipGrowth, icon: <HiOutlineCreditCard size={22} />, color: '#00E5A8', format: 'number' },
   ];
 
   return (

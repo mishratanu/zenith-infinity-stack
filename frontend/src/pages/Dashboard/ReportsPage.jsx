@@ -43,7 +43,7 @@ const ReportsPage = () => {
           <StatsCard title="Annual Revenue" value={528000} format="currency" prefix="$" change={22.4} icon={<HiOutlineChartBar size={22} />} color="#10B981" />
           <StatsCard title="Member Growth" value={22.3} suffix="%" change={8.1} icon={<HiOutlineChartBar size={22} />} color="#3B82F6" />
           <StatsCard title="Avg Churn Rate" value={2.1} suffix="%" change={-1.2} icon={<HiOutlineChartBar size={22} />} color="#F59E0B" />
-          <StatsCard title="LTV per Member" value={1240} format="currency" prefix="$" change={15.3} icon={<HiOutlineChartBar size={22} />} color="#8B5CF6" />
+          <StatsCard title="LTV per Member" value={1240} format="currency" prefix="$" change={15.3} icon={<HiOutlineChartBar size={22} />} color="#00E5A8" />
         </div>
 
         {/* Charts */}
@@ -103,7 +103,7 @@ const ReportsPage = () => {
                 <XAxis dataKey="day" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ background: 'rgba(30,41,59,0.95)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12 }} />
-                <Bar dataKey="checkins" fill="#8B5CF6" radius={[4, 4, 0, 0]} name="Check-ins" />
+                <Bar dataKey="checkins" fill="#00E5A8" radius={[4, 4, 0, 0]} name="Check-ins" />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>

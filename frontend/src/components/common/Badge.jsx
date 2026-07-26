@@ -5,7 +5,7 @@ const variants = {
   info: 'badge-info',
   default: 'bg-slate-700/60 text-slate-300',
   premium: 'bg-amber-500/15 text-amber-400',
-  elite: 'bg-purple-500/15 text-purple-400',
+  elite: 'bg-rose-500/15 text-[#7C3AED]',
 };
 
 const sizes = {

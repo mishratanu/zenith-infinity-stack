@@ -42,16 +42,16 @@ const TestimonialsSection = () => {
   const { ref, isVisible } = useAnimateOnScroll(0.1);
 
   return (
-    <section id="testimonials" className="py-24 relative">
+    <section id="testimonials" className="py-32 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-800/30 to-transparent" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
         {/* Header */}
         <div ref={ref} className="text-center mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold uppercase tracking-wider mb-4"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#7C3AED]/10 border border-[#7C3AED]/20 text-[#7C3AED] text-xs font-semibold uppercase tracking-wider mb-4"
           >
             Customer Stories
           </motion.div>

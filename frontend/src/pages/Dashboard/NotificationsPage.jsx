@@ -42,7 +42,7 @@ const NotificationsPage = () => {
               >
                 {f}
                 {f === 'Unread' && (
-                  <span className="ml-2 px-1.5 py-0.5 text-xs bg-red-500 text-white rounded-full">
+                  <span className="ml-2 px-1.5 py-0.5 text-xs bg-[#00E5A8] text-white rounded-full">
                     {notifs.filter(n => !n.read).length}
                   </span>
                 )}
@@ -75,7 +75,7 @@ const NotificationsPage = () => {
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
                   notif.type === 'success' ? 'bg-emerald-500/15' :
                   notif.type === 'warning' ? 'bg-amber-500/15' :
-                  notif.type === 'error' ? 'bg-red-500/15' : 'bg-blue-500/15'
+                  notif.type === 'error' ? 'bg-[#00E5A8]/15' : 'bg-blue-500/15'
                 }`}>
                   <div className={`w-3 h-3 rounded-full ${
                     notif.type === 'success' ? 'bg-emerald-400' :
@@ -103,7 +103,7 @@ const NotificationsPage = () => {
                     <span className="text-slate-500 text-xs">{notif.time}</span>
                     <button
                       onClick={() => deleteNotif(notif.id)}
-                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-[#00E5A8]/10 text-slate-500 hover:text-[#00E5A8] transition-colors"
                     >
                       <HiOutlineTrash size={14} />
                     </button>

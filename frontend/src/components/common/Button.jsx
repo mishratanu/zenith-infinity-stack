@@ -5,7 +5,7 @@ const variants = {
   secondary: 'bg-slate-700/60 hover:bg-slate-600/80 text-white border border-slate-600/50 hover:border-slate-500 transition-all duration-200',
   outline: 'border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-400 transition-all duration-200',
   ghost: 'text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all duration-200',
-  danger: 'bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 hover:border-red-400 transition-all duration-200',
+  danger: 'bg-[#00E5A8]/10 hover:bg-[#00E5A8]/30 text-[#00E5A8] border border-[#00E5A8]/25 hover:border-red-400 transition-all duration-200',
 };
 
 const sizes = {

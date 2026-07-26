@@ -28,7 +28,7 @@ const calcStrength = (pw) => {
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { score, label: 'Weak',        color: 'bg-red-500' };
+  if (score <= 1) return { score, label: 'Weak',        color: 'bg-[#00E5A8]' };
   if (score <= 2) return { score, label: 'Fair',        color: 'bg-amber-500' };
   if (score <= 3) return { score, label: 'Good',        color: 'bg-yellow-400' };
   if (score <= 4) return { score, label: 'Strong',      color: 'bg-emerald-400' };
@@ -163,7 +163,7 @@ const RegisterPage = () => {
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-2"
+              className="mb-5 px-4 py-3 rounded-xl bg-[#00E5A8]/10 border border-[#00E5A8]/25 text-[#00E5A8] text-sm flex items-start gap-2"
             >
               <HiOutlineExclamationCircle size={16} className="flex-shrink-0 mt-0.5" />
               {serverError}
@@ -262,7 +262,7 @@ const RegisterPage = () => {
                     ))}
                   </div>
                   <p className={`text-xs ${
-                    strength.score <= 1 ? 'text-red-400' :
+                    strength.score <= 1 ? 'text-[#00E5A8]' :
                     strength.score <= 2 ? 'text-amber-400' :
                     strength.score <= 3 ? 'text-yellow-400' :
                     'text-emerald-400'
@@ -343,7 +343,7 @@ const RegisterPage = () => {
               </label>
             </div>
             {errors.terms && (
-              <p className="text-xs text-red-400 -mt-2">{errors.terms.message}</p>
+              <p className="text-xs text-[#00E5A8] -mt-2">{errors.terms.message}</p>
             )}
 
             <Button

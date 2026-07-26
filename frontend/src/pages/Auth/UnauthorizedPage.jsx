@@ -9,7 +9,7 @@ const UnauthorizedPage = () => {
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4">
       {/* Background glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-red-500/5 blur-3xl" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-[#00E5A8]/5 blur-3xl" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -21,9 +21,9 @@ const UnauthorizedPage = () => {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', duration: 0.6, delay: 0.1 }}
-          className="w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6"
+          className="w-20 h-20 rounded-2xl bg-[#00E5A8]/10 border border-[#00E5A8]/20 flex items-center justify-center mx-auto mb-6"
         >
-          <HiOutlineShieldExclamation className="text-red-400" size={40} />
+          <HiOutlineShieldExclamation className="text-[#00E5A8]" size={40} />
         </motion.div>
 
         <h1 className="text-3xl font-bold text-white mb-3">Access Denied</h1>

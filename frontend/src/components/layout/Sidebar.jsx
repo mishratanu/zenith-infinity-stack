@@ -114,7 +114,7 @@ const Sidebar = () => {
                 <div className="relative flex-shrink-0">
                   <Icon size={20} />
                   {isNotif && notifications > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#00E5A8] rounded-full flex items-center justify-center text-white text-[9px] font-bold">
                       {notifications}
                     </span>
                   )}
@@ -175,7 +175,7 @@ const Sidebar = () => {
           {!sidebarCollapsed && (
             <button
               onClick={logout}
-              className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors flex-shrink-0"
+              className="p-1.5 rounded-lg hover:bg-[#00E5A8]/10 text-slate-400 hover:text-[#00E5A8] transition-colors flex-shrink-0"
               title="Logout"
             >
               <HiOutlineLogout size={16} />

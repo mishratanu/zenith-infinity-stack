@@ -92,7 +92,7 @@ const ForgotPasswordPage = () => {
                 <motion.div
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-2"
+                  className="mb-5 px-4 py-3 rounded-xl bg-[#00E5A8]/10 border border-[#00E5A8]/25 text-[#00E5A8] text-sm flex items-start gap-2"
                 >
                   <HiOutlineExclamationCircle size={16} className="flex-shrink-0 mt-0.5" />
                   {serverError}

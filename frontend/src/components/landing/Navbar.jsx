@@ -5,10 +5,11 @@ import { HiOutlineLightningBolt, HiMenu, HiX, HiArrowRight, HiOutlineSparkles } 
 
 const NAV_LINKS = [
   { label: 'Features', href: '#features' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'Services', href: '#services' },
+  { label: 'Plans', href: '#pricing' },
+  { label: 'Trainers', href: '#trainers' },
   { label: 'Testimonials', href: '#testimonials' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 const Navbar = () => {

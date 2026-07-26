@@ -48,7 +48,7 @@ const Input = forwardRef(({
           </div>
         )}
       </div>
-      {error && <p className="text-xs text-red-400 mt-0.5">{error}</p>}
+      {error && <p className="text-xs text-[#00E5A8] mt-0.5">{error}</p>}
       {helper && !error && <p className="text-xs text-slate-500">{helper}</p>}
     </div>
   );

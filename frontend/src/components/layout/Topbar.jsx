@@ -83,7 +83,7 @@ const Topbar = ({ title, breadcrumb }) => {
           >
             <HiOutlineBell size={18} />
             {notifications > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold notif-dot">
+              <span className="absolute top-1 right-1 w-4 h-4 bg-[#00E5A8] rounded-full flex items-center justify-center text-white text-[9px] font-bold notif-dot">
                 {notifications}
               </span>
             )}
@@ -168,7 +168,7 @@ const Topbar = ({ title, breadcrumb }) => {
                 <div className="border-t border-slate-700/50 mt-1">
                   <button
                     onClick={logout}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#00E5A8] hover:text-[#4AE5BE] hover:bg-[#00E5A8]/10 transition-colors"
                   >
                     <HiOutlineLogout size={16} />
                     Sign Out
