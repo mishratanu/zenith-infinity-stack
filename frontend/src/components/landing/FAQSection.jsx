@@ -1,73 +1,107 @@
-import { useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiPlus, HiMinus } from 'react-icons/hi';
-import { useAnimateOnScroll } from '../../hooks/useAnimateOnScroll';
-import { FAQ_ITEMS } from '../../utils/data';
 
-const FAQItem = ({ item, index, isOpen, onToggle }) => {
-  const { ref, isVisible } = useAnimateOnScroll(0.04);
+function useInView(threshold = 0.1) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [threshold]);
+  return { ref, visible };
+}
+
+const FAQS = [
+  {
+    q: 'How long does it take to set up GymFlow?',
+    a: 'Most gyms are fully onboarded within 2-4 hours. We provide a concierge setup call, data migration tools, and white-glove onboarding for Pro and Enterprise plans.',
+  },
+  {
+    q: 'Can I migrate my existing member data?',
+    a: 'Yes — we support CSV imports and direct migrations from Mindbody, Glofox, Zen Planner, and 15+ other platforms. Your historical data comes with you.',
+  },
+  {
+    q: 'Does GymFlow work for multi-location gyms?',
+    a: 'Absolutely. Our Pro plan supports up to 5 locations, and Enterprise is unlimited. You get a unified dashboard with location-level drill-down analytics.',
+  },
+  {
+    q: 'How does the AI churn prediction work?',
+    a: 'Our AI analyzes 40+ behavioral signals (attendance frequency, class cancellations, billing history, app engagement) to flag at-risk members up to 30 days before they cancel, giving you time to intervene.',
+  },
+  {
+    q: 'Is there a free trial?',
+    a: 'Yes — every plan includes a 14-day free trial with full access to all features. No credit card required to start.',
+  },
+  {
+    q: 'What payment methods do you support?',
+    a: 'GymFlow processes payments via Stripe, supporting cards, bank transfers (ACH), and local payment methods in 40+ countries. Your members can pay in their local currency.',
+  },
+];
+
+const FAQItem = ({ q, a, index }) => {
+  const [open, setOpen] = useState(false);
+  const { ref, visible } = useInView(0.1);
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 18 }}
-      animate={isVisible ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.42, delay: index * 0.035, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl overflow-hidden transition-all duration-250"
+      initial={{ opacity:0, y:20 }}
+      animate={visible ? { opacity:1, y:0 } : {}}
+      transition={{ duration:0.45, delay:index * 0.06, ease:[0.16,1,0.3,1] }}
       style={{
-        background: isOpen ? 'rgba(16,185,129,0.04)' : 'rgba(16,24,40,0.55)',
-        backdropFilter: 'blur(24px)',
-        border: isOpen ? '1px solid rgba(16,185,129,0.22)' : '1px solid rgba(255,255,255,0.065)',
-        boxShadow: isOpen ? '0 0 24px rgba(16,185,129,0.06)' : 'none',
+        background: open ? 'rgba(34,197,94,0.04)' : 'rgba(255,255,255,0.025)',
+        border: open ? '1px solid rgba(34,197,94,0.2)' : '1px solid rgba(255,255,255,0.07)',
+        borderRadius:'14px',
+        overflow:'hidden',
+        transition:'all 0.3s ease',
       }}
     >
       <button
-        onClick={onToggle}
-        className="w-full flex items-center justify-between px-7 py-5 text-left group"
+        onClick={() => setOpen(!open)}
+        style={{
+          width:'100%', padding:'20px 24px',
+          display:'flex', alignItems:'center', justifyContent:'space-between', gap:'16px',
+          background:'none', border:'none', cursor:'pointer', textAlign:'left',
+        }}
       >
-        <span
-          className="font-display font-semibold pr-4 leading-snug transition-colors duration-200"
-          style={{
-            fontSize: 'clamp(0.875rem, 1.5vw, 1rem)',
-            letterSpacing: '-0.02em',
-            color: isOpen ? '#34d399' : '#f1f5f9',
-          }}
-        >
-          {item.question}
+        <span style={{
+          fontSize:'0.95rem', fontWeight:600, color: open ? '#f1f5f9' : '#cbd5e1',
+          letterSpacing:'-0.02em', fontFamily:"'Plus Jakarta Sans',sans-serif",
+        }}>
+          {q}
         </span>
-        <motion.div
-          animate={{ rotate: isOpen ? 45 : 0 }}
-          transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-          className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200"
-          style={{
-            background: isOpen ? 'rgba(16,185,129,0.16)' : 'rgba(255,255,255,0.05)',
-            border: isOpen ? '1px solid rgba(16,185,129,0.28)' : '1px solid rgba(255,255,255,0.08)',
-            color: isOpen ? '#34d399' : '#94a3b8',
-          }}
-        >
-          <HiPlus size={14} />
-        </motion.div>
+        <div style={{
+          width:28, height:28, borderRadius:'50%', flexShrink:0,
+          background: open ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.05)',
+          border: open ? '1px solid rgba(34,197,94,0.3)' : '1px solid rgba(255,255,255,0.08)',
+          display:'flex', alignItems:'center', justifyContent:'center',
+          transition:'all 0.3s ease',
+          transform: open ? 'rotate(45deg)' : 'rotate(0deg)',
+        }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={open ? '#22c55e' : '#64748b'} strokeWidth="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {isOpen && (
+      <AnimatePresence>
+        {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.26, ease: [0.4, 0, 0.2, 1] }}
+            initial={{ height:0, opacity:0 }}
+            animate={{ height:'auto', opacity:1 }}
+            exit={{ height:0, opacity:0 }}
+            transition={{ duration:0.3, ease:[0.4,0,0.2,1] }}
+            style={{ overflow:'hidden' }}
           >
-            <div
-              className="px-7 pb-6 pt-4 leading-relaxed"
-              style={{
-                color: '#94a3b8',
-                fontSize: '0.9rem',
-                lineHeight: 1.75,
-                borderTop: '1px solid rgba(255,255,255,0.05)',
-              }}
-            >
-              {item.answer}
-            </div>
+            <p style={{
+              padding:'0 24px 20px',
+              fontSize:'0.875rem', color:'#64748b', lineHeight:1.8,
+            }}>
+              {a}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -75,84 +109,47 @@ const FAQItem = ({ item, index, isOpen, onToggle }) => {
   );
 };
 
-const FAQSection = () => {
-  const [openIndex, setOpenIndex] = useState(0);
-  const { ref, isVisible } = useAnimateOnScroll(0.1);
+export default function FAQSection() {
+  const { ref, visible } = useInView(0.1);
 
   return (
-    <section id="faq" className="py-32 relative">
-      <div className="section-divider absolute top-0 left-1/2 -translate-x-1/2 w-2/3 pointer-events-none" />
+    <section id="faq" className="section">
+      <div className="section-divider" style={{ position:'absolute', top:0, left:'10%', right:'10%' }}/>
 
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 55% 40% at 50% 100%, rgba(16,185,129,0.045) 0%, transparent 55%)',
-        }}
-      />
-
-      <div className="max-w-3xl mx-auto px-6 lg:px-10">
-        {/* Header */}
-        <div ref={ref} className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6"
-            style={{
-              background: 'rgba(6,182,212,0.07)',
-              border: '1px solid rgba(6,182,212,0.18)',
-              color: '#22d3ee',
-            }}
+      <div className="container" style={{ position:'relative' }}>
+        <div ref={ref} style={{ textAlign:'center', maxWidth:'580px', margin:'0 auto 64px' }}>
+          <motion.span
+            className="badge"
+            initial={{ opacity:0, y:12 }} animate={visible ? { opacity:1, y:0 } : {}}
+            style={{ marginBottom:'20px' }}
           >
-            Common Questions
-          </motion.div>
-
+            FAQ
+          </motion.span>
           <motion.h2
-            initial={{ opacity: 0, y: 22 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display font-bold text-white mb-5"
-            style={{ fontSize: 'clamp(2.1rem, 4.5vw, 3.4rem)', letterSpacing: '-0.04em', lineHeight: 1.08 }}
+            className="heading-lg"
+            initial={{ opacity:0, y:20 }} animate={visible ? { opacity:1, y:0 } : {}}
+            transition={{ delay:0.08 }}
+            style={{ color:'#f1f5f9', marginBottom:'16px' }}
           >
-            Frequently Asked
-            <span className="gradient-text"> Questions</span>
+            Everything you need{' '}
+            <span className="gradient-text">to know</span>
           </motion.h2>
-
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.18, duration: 0.5 }}
-            className="leading-relaxed"
-            style={{ color: '#94a3b8', fontSize: '1.05rem' }}
+            initial={{ opacity:0, y:16 }} animate={visible ? { opacity:1, y:0 } : {}}
+            transition={{ delay:0.16 }}
+            style={{ color:'#64748b', fontSize:'1.05rem', lineHeight:1.75 }}
           >
-            Everything you need to know about GymFlow. Can't find your answer?{' '}
-            <a
-              href="mailto:support@gymflow.io"
-              className="transition-colors"
-              style={{ color: '#34d399' }}
-              onMouseEnter={(e) => (e.target.style.color = '#6ee7b7')}
-              onMouseLeave={(e) => (e.target.style.color = '#34d399')}
-            >
-              Contact our team.
-            </a>
+            Still have questions? Email us at{' '}
+            <a href="mailto:hello@gymflow.io" style={{ color:'#22c55e', textDecoration:'none' }}>hello@gymflow.io</a>
           </motion.p>
         </div>
 
-        {/* FAQ Items */}
-        <div className="space-y-2.5">
-          {FAQ_ITEMS.map((item, index) => (
-            <FAQItem
-              key={index}
-              item={item}
-              index={index}
-              isOpen={openIndex === index}
-              onToggle={() => setOpenIndex(openIndex === index ? null : index)}
-            />
+        <div style={{ maxWidth:'760px', margin:'0 auto', display:'flex', flexDirection:'column', gap:'10px' }}>
+          {FAQS.map((faq, i) => (
+            <FAQItem key={i} q={faq.q} a={faq.a} index={i}/>
           ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default FAQSection;
+}

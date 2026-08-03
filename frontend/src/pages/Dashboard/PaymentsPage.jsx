@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { HiOutlineSearch, HiOutlineDownload, HiOutlineCash } from 'react-icons/hi';
+import { HiOutlineDownload, HiOutlineCash } from 'react-icons/hi';
+import PageToolbar from '../../components/common/PageToolbar';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Table from '../../components/common/Table';
 import Badge from '../../components/common/Badge';
@@ -53,44 +54,50 @@ const PaymentsPage = () => {
 
   return (
     <DashboardLayout title="Payments" breadcrumb="GymFlow HQ · Payments">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:20 }}>
           <StatsCard title="Total Collected" value={totalPaid} format="currency" prefix="$" icon={<HiOutlineCash size={22} />} color="#10B981" change={8.7} />
           <StatsCard title="Pending" value={totalPending} format="currency" prefix="$" icon={<HiOutlineCash size={22} />} color="#F59E0B" />
           <StatsCard title="Failed Payments" value={totalFailed} icon={<HiOutlineCash size={22} />} color="#EF4444" change={-2} />
         </div>
 
-        {/* Filters */}
-        <div className="glass rounded-2xl p-4 flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 min-w-48">
-            <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <input
-              type="text"
-              placeholder="Search transactions..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 input-focus"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            {['All', 'Paid', 'Pending', 'Failed', 'Refunded'].map((s) => (
-              <button
-                key={s}
-                onClick={() => setFilterStatus(s)}
-                className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
-                  filterStatus === s ? 'bg-emerald-500/20 text-emerald-400' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-          <Button variant="secondary" size="sm" icon={<HiOutlineDownload size={16} />}>Export CSV</Button>
+        {/* Toolbar */}
+        <PageToolbar
+          title="Transactions"
+          subtitle={`${filtered.length} records`}
+          search={search}
+          onSearch={setSearch}
+          searchPlaceholder="Search transactions…"
+          actions={
+            <PageToolbar.Btn icon={<HiOutlineDownload size={14} />}>Export CSV</PageToolbar.Btn>
+          }
+        />
+
+        {/* Status filter chips */}
+        <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+          {['All', 'Paid', 'Pending', 'Failed', 'Refunded'].map((s) => (
+            <button
+              key={s}
+              onClick={() => setFilterStatus(s)}
+              style={{
+                padding: '4px 12px',
+                borderRadius: 6,
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: 'none',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s',
+                background: filterStatus === s ? 'rgba(16,185,129,0.15)' : 'transparent',
+                color: filterStatus === s ? '#10B981' : '#64748B',
+              }}
+            >{s}</button>
+          ))}
         </div>
 
         {/* Table */}
-        <div className="glass rounded-2xl overflow-hidden">
+        <div className="glass rounded-2xl" style={{ overflowX:'auto' }}>
           <Table columns={columns} data={filtered} />
         </div>
       </div>

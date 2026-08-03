@@ -4,6 +4,7 @@ import { HiOutlineCheckCircle, HiOutlineTrash, HiOutlineBell } from 'react-icons
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import PageToolbar from '../../components/common/PageToolbar';
 import { NOTIFICATIONS } from '../../utils/data';
 
 const NotificationsPage = () => {
@@ -28,30 +29,42 @@ const NotificationsPage = () => {
 
   return (
     <DashboardLayout title="Notifications" breadcrumb="GymFlow HQ · Notifications">
-      <div className="space-y-6 max-w-3xl">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {['All', 'Unread', 'Read'].map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 text-sm rounded-xl font-medium transition-all ${
-                  filter === f ? 'bg-emerald-500/20 text-emerald-400' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                {f}
-                {f === 'Unread' && (
-                  <span className="ml-2 px-1.5 py-0.5 text-xs bg-[#00E5A8] text-white rounded-full">
-                    {notifs.filter(n => !n.read).length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-          <Button variant="ghost" size="sm" icon={<HiOutlineCheckCircle size={16} />} onClick={markAllRead}>
-            Mark all read
-          </Button>
+      <div className="space-y-5" style={{ maxWidth: 720 }}>
+        {/* Toolbar */}
+        <PageToolbar
+          title="Notifications"
+          subtitle={`${notifs.filter(n => !n.read).length} unread`}
+          actions={
+            <PageToolbar.Btn icon={<HiOutlineCheckCircle size={14} />} onClick={markAllRead}>Mark all read</PageToolbar.Btn>
+          }
+        />
+
+        {/* Filter chips */}
+        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+          {['All', 'Unread', 'Read'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              style={{
+                padding: '5px 14px',
+                borderRadius: 8,
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: 'none',
+                whiteSpace: 'nowrap',
+                background: filter === f ? 'rgba(16,185,129,0.15)' : 'transparent',
+                color: filter === f ? '#10B981' : '#64748B',
+              }}
+            >
+              {f}
+              {f === 'Unread' && (
+                <span style={{ marginLeft:6, padding:'1px 6px', fontSize:'0.65rem', background:'#00E5A8', color:'#fff', borderRadius:99 }}>
+                  {notifs.filter(n => !n.read).length}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
 
         {/* Notifications List */}

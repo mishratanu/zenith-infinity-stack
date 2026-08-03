@@ -66,7 +66,7 @@ const DashboardHome = () => {
     <DashboardLayout title="Dashboard" breadcrumb="GymFlow HQ · Overview">
       <div className="space-y-6">
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:20 }}>
           {statsData.map((stat, i) => (
             <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
               <StatsCard {...stat} />

@@ -11,8 +11,8 @@ import {
   HiOutlineCurrencyDollar,
   HiOutlineX,
   HiOutlineSearch,
-  HiOutlineFilter,
 } from 'react-icons/hi';
+import PageToolbar from '../../components/common/PageToolbar';
 import {
   ResponsiveContainer,
   BarChart,
@@ -235,56 +235,45 @@ const TrainersPage = () => {
 
   return (
     <DashboardLayout title="Trainers" breadcrumb="GymFlow HQ · Trainers">
-      <div className="space-y-6">
+      <div className="space-y-5">
 
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-white font-semibold text-lg">
-              {TRAINERS.length} Trainers on Staff
-            </h2>
-            <p className="text-slate-400 text-sm mt-0.5">
-              {TRAINERS.filter((t) => t.status === 'Active').length} active ·{' '}
-              {TRAINERS.filter((t) => t.status !== 'Active').length} on leave
-            </p>
-          </div>
-          <Button size="sm" icon={<HiOutlinePlus size={16} />}>
-            Add Trainer
-          </Button>
-        </div>
+        {/* Toolbar */}
+        <PageToolbar
+          title="Trainers"
+          subtitle={`${TRAINERS.filter(t => t.status === 'Active').length} active · ${TRAINERS.filter(t => t.status !== 'Active').length} on leave`}
+          search={search}
+          onSearch={setSearch}
+          searchPlaceholder="Search trainers…"
+          actions={
+            <PageToolbar.Btn variant="primary" icon={<HiOutlinePlus size={14} />}>Add Trainer</PageToolbar.Btn>
+          }
+        />
 
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-            <input
-              type="text"
-              placeholder="Search trainers..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/20 transition-all"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            {['All', 'Active', 'On Leave'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatusFilter(s)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  statusFilter === s
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
-                    : 'bg-slate-800/60 text-slate-400 border border-slate-700/60 hover:text-white hover:border-slate-600'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+        {/* Status filter chips */}
+        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+          {['All', 'Active', 'On Leave'].map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatusFilter(s)}
+              style={{
+                padding: '5px 14px',
+                borderRadius: 8,
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s',
+                border: statusFilter === s ? '1px solid rgba(16,185,129,0.3)' : '1px solid rgba(71,85,105,0.5)',
+                background: statusFilter === s ? 'rgba(16,185,129,0.12)' : 'rgba(30,41,59,0.5)',
+                color: statusFilter === s ? '#10B981' : '#64748B',
+              }}
+            >{s}</button>
+          ))}
         </div>
 
         {/* Trainer Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))', gap:20 }}>
           <AnimatePresence mode="popLayout">
             {filtered.length > 0 ? (
               filtered.map((trainer, i) => (

@@ -32,7 +32,7 @@ const AttendancePage = () => {
     <DashboardLayout title="Attendance" breadcrumb="GymFlow HQ · Attendance">
       <div className="space-y-6">
         {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:20 }}>
           <StatsCard title="Today's Check-ins" value={347} change={5.2} icon={<HiOutlineClipboardCheck size={22} />} color="#10B981" />
           <StatsCard title="Currently In Gym" value={89} icon={<HiOutlineClock size={22} />} color="#3B82F6" />
           <StatsCard title="Today's Check-outs" value={258} change={3.1} icon={<HiOutlineLogout size={22} />} color="#F59E0B" />

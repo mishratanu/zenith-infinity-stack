@@ -1,439 +1,453 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import {
-  HiArrowRight,
-  HiPlay,
-  HiOutlineUsers,
-  HiOutlineTrendingUp,
-  HiOutlineLightningBolt,
-  HiOutlineCheckCircle,
-  HiOutlineChartBar,
-  HiShieldCheck,
-} from 'react-icons/hi';
-import gymDashImg from '../../assets/gym_dashboard_analytics.jpg';
+import { motion } from 'framer-motion';
 
-const STATS = [
-  { label: 'Gyms Worldwide', value: '2,400+' },
-  { label: 'Members Managed', value: '1.2M+' },
-  { label: 'Revenue Increase', value: '34%' },
-  { label: 'Uptime SLA', value: '99.9%' },
-];
-
-const TRUST_BADGES = [
-  'No credit card required',
-  '14-day free trial',
-  'Cancel anytime',
-];
-
-// Deterministic star positions — seeded so no hydration mismatch
-const STARS = Array.from({ length: 90 }, (_, i) => ({
-  id: i,
-  x: (i * 137.508) % 100,
-  y: (i * 97.32) % 100,
-  size: i % 7 === 0 ? 2.2 : i % 4 === 0 ? 1.6 : i % 3 === 0 ? 1.2 : 0.9,
-  opacity: i % 5 === 0 ? 0.55 : i % 3 === 0 ? 0.35 : 0.2,
-  duration: 2.5 + (i % 5) * 0.7,
-  delay: (i % 12) * 0.25,
-}));
-
-const StarField = () => (
-  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    {STARS.map((star) => (
+/* ─── Mini bar-chart component ────────────────────────────── */
+const BarChart = ({ data, color = '#22c55e', height = 56 }) => (
+  <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height }}>
+    {data.map((v, i) => (
       <div
-        key={star.id}
-        className="star"
+        key={i}
         style={{
-          left: `${star.x}%`,
-          top: `${star.y}%`,
-          width: `${star.size}px`,
-          height: `${star.size}px`,
-          '--duration': `${star.duration}s`,
-          '--delay': `${star.delay}s`,
-          opacity: star.opacity,
+          flex: 1,
+          height: `${v}%`,
+          background: `linear-gradient(180deg, ${color} 0%, ${color}55 100%)`,
+          borderRadius: '2px 2px 0 0',
+          opacity: i === data.length - 1 ? 1 : 0.65 + i * 0.04,
+          transition: 'height 0.4s ease',
         }}
       />
     ))}
   </div>
 );
 
-const FloatingCard = ({ children, yValues, delay = 0, className = '' }) => (
-  <motion.div
-    animate={{ y: yValues }}
-    transition={{ duration: 4 + delay * 0.5, repeat: Infinity, ease: 'easeInOut', delay }}
-    className={`glass-card-elevated rounded-2xl p-4 shadow-2xl hidden xl:block ${className}`}
-    style={{ border: '1px solid rgba(255,255,255,0.09)' }}
-  >
-    {children}
-  </motion.div>
-);
-
-const HeroSection = () => {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const opacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.6], [1, 0.975]);
-
+/* ─── Mini sparkline ───────────────────────────────────────── */
+const Sparkline = ({ points, color = '#22c55e', w = 100, h = 36 }) => {
+  const max = Math.max(...points);
+  const min = Math.min(...points);
+  const range = max - min || 1;
+  const pts = points.map((p, i) => {
+    const x = (i / (points.length - 1)) * w;
+    const y = h - ((p - min) / range) * h;
+    return `${x},${y}`;
+  }).join(' ');
   return (
-    <section
-      ref={containerRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{ paddingTop: '160px', paddingBottom: '100px' }}
-    >
-      {/* Deep background */}
-      <div className="absolute inset-0 animated-gradient" />
-
-      {/* Grid overlay — very subtle */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(16,185,129,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.03) 1px, transparent 1px)',
-          backgroundSize: '80px 80px',
-        }}
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={`sg-${color.replace('#','')}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.3"/>
+          <stop offset="100%" stopColor={color} stopOpacity="0"/>
+        </linearGradient>
+      </defs>
+      <polyline
+        points={`0,${h} ${pts} ${w},${h}`}
+        fill={`url(#sg-${color.replace('#','')})`}
+        stroke="none"
       />
-
-      <StarField />
-
-      {/* Primary emerald glow — top center */}
-      <div
-        className="absolute orb-primary pointer-events-none"
-        style={{
-          top: '-5%',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '1100px',
-          height: '600px',
-          background:
-            'radial-gradient(ellipse at center, rgba(16,185,129,0.14) 0%, rgba(16,185,129,0.05) 35%, transparent 65%)',
-          filter: 'blur(2px)',
-        }}
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-
-      {/* Left accent orb */}
-      <div
-        className="absolute orb-secondary pointer-events-none"
-        style={{
-          top: '35%',
-          left: '5%',
-          width: '480px',
-          height: '480px',
-          background: 'radial-gradient(circle, rgba(6,182,212,0.055) 0%, transparent 65%)',
-        }}
-      />
-
-      {/* Right accent orb */}
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          top: '25%',
-          right: '5%',
-          width: '420px',
-          height: '420px',
-          background: 'radial-gradient(circle, rgba(139,92,246,0.04) 0%, transparent 65%)',
-          animation: 'orbFloat 20s ease-in-out infinite',
-        }}
-      />
-
-      {/* Bottom vignette */}
-      <div
-        className="absolute bottom-0 left-0 right-0 pointer-events-none"
-        style={{
-          height: '220px',
-          background: 'linear-gradient(to top, #080e1c 0%, rgba(8,14,28,0.7) 50%, transparent 100%)',
-        }}
-      />
-
-      <motion.div
-        style={{ y, opacity, scale }}
-        className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12"
-      >
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="flex justify-center mb-7"
-        >
-          <div
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-sm font-medium"
-            style={{
-              background: 'rgba(16,185,129,0.08)',
-              border: '1px solid rgba(16,185,129,0.22)',
-              color: '#34d399',
-            }}
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-            </span>
-            <HiOutlineLightningBolt size={12} />
-            <span className="font-display tracking-tight">AI-Powered Gym Management — Now Live</span>
-          </div>
-        </motion.div>
-
-        {/* Headline */}
-        <div className="text-center mb-7">
-          <motion.h1
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display font-bold text-white block"
-            style={{
-              fontSize: 'clamp(2.6rem, 5.5vw, 4.5rem)',
-              letterSpacing: '-0.04em',
-              lineHeight: 1.08,
-            }}
-          >
-            The Complete Platform
-          </motion.h1>
-          <motion.h1
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display font-bold gradient-text block"
-            style={{
-              fontSize: 'clamp(2.6rem, 5.5vw, 4.5rem)',
-              letterSpacing: '-0.04em',
-              lineHeight: 1.12,
-            }}
-          >
-            for Modern Gyms
-          </motion.h1>
-        </div>
-
-        {/* Subheadline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center text-slate-400 max-w-2xl mx-auto mb-12 mt-10 leading-[1.82] px-4"
-          style={{ fontSize: 'clamp(1.05rem, 1.4vw, 1.18rem)' }}
-        >
-          GymFlow automates member management, billing, attendance, and trainer scheduling —
-          powered by AI that predicts churn and maximizes your revenue.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6"
-        >
-          <motion.div whileHover={{ scale: 1.025 }} whileTap={{ scale: 0.975 }}>
-            <Link
-              to="/register"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 btn-primary text-white font-semibold rounded-2xl"
-              style={{ fontSize: '0.95rem' }}
-            >
-              Start Free 14-Day Trial
-              <HiArrowRight size={16} />
-            </Link>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.025 }} whileTap={{ scale: 0.975 }}>
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 btn-outline text-white font-semibold rounded-2xl"
-              style={{ fontSize: '0.95rem' }}
-            >
-              <div
-                className="w-5 h-5 rounded-full flex items-center justify-center"
-                style={{ background: 'rgba(16,185,129,0.18)', border: '1px solid rgba(16,185,129,0.25)' }}
-              >
-                <HiPlay size={10} className="text-emerald-400 ml-0.5" />
-              </div>
-              View Live Demo
-            </Link>
-          </motion.div>
-        </motion.div>
-
-        {/* Trust badges */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.44 }}
-          className="flex flex-wrap items-center justify-center gap-5 mb-14"
-        >
-          {TRUST_BADGES.map((badge) => (
-            <div key={badge} className="flex items-center gap-1.5" style={{ color: '#64748b', fontSize: '0.8rem' }}>
-              <HiOutlineCheckCircle size={13} style={{ color: 'rgba(16,185,129,0.55)' }} />
-              <span>{badge}</span>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Stats row */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.46 }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-x-10 sm:gap-x-16 gap-y-8 max-w-4xl mx-auto place-content-center justify-items-center"
-          style={{ marginBottom: '5rem' }}
-        >
-          {STATS.map(({ label, value }, i) => (
-            <div key={label} className="text-center">
-              <div
-                className="font-display font-bold gradient-text"
-                style={{ fontSize: 'clamp(1.7rem, 3vw, 2.4rem)', letterSpacing: '-0.04em', lineHeight: 1.1 }}
-              >
-                {value}
-              </div>
-              <div style={{ color: '#64748b', fontSize: '0.78rem', marginTop: '4px' }}>{label}</div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Dashboard Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 60, scale: 0.93 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.05, delay: 0.52, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-5xl mx-auto"
-        >
-          {/* Deep glow behind preview */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              inset: '-40px',
-              borderRadius: '40px',
-              background: 'radial-gradient(ellipse at 50% 55%, rgba(16,185,129,0.18) 0%, rgba(16,185,129,0.06) 40%, transparent 65%)',
-              filter: 'blur(24px)',
-            }}
-          />
-
-          {/* Floating metric card — left */}
-          <FloatingCard yValues={[0, -14, 0]} delay={0} className="absolute -left-14 top-14 w-52">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.2)' }}
-              >
-                <HiOutlineUsers className="text-emerald-400" size={18} />
-              </div>
-              <div>
-                <p style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 500 }}>Active Members</p>
-                <p className="font-display font-bold text-white" style={{ fontSize: '1.1rem', letterSpacing: '-0.03em' }}>1,284</p>
-                <p style={{ fontSize: '0.7rem', color: '#34d399', fontWeight: 600 }}>+12% this month</p>
-              </div>
-            </div>
-          </FloatingCard>
-
-          {/* Floating metric card — right */}
-          <FloatingCard yValues={[0, 12, 0]} delay={0.9} className="absolute -right-14 top-14 w-56">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.2)' }}
-              >
-                <HiOutlineTrendingUp className="text-blue-400" size={18} />
-              </div>
-              <div>
-                <p style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 500 }}>Monthly Revenue</p>
-                <p className="font-display font-bold text-white" style={{ fontSize: '1.1rem', letterSpacing: '-0.03em' }}>$48,650</p>
-                <p style={{ fontSize: '0.7rem', color: '#60a5fa', fontWeight: 600 }}>+8.3% vs last month</p>
-              </div>
-            </div>
-          </FloatingCard>
-
-          {/* Floating metric card — bottom left */}
-          <FloatingCard yValues={[0, -9, 0]} delay={1.5} className="absolute -left-10 bottom-20 w-48">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.2)' }}
-              >
-                <HiOutlineChartBar className="text-amber-400" size={18} />
-              </div>
-              <div>
-                <p style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 500 }}>Today's Check-ins</p>
-                <p className="font-display font-bold text-white" style={{ fontSize: '1.1rem', letterSpacing: '-0.03em' }}>347</p>
-                <p style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: 600 }}>Peak: 2–4 PM</p>
-              </div>
-            </div>
-          </FloatingCard>
-
-          {/* Floating metric card — bottom right */}
-          <FloatingCard yValues={[0, 10, 0]} delay={2.1} className="absolute -right-10 bottom-20 w-48">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}
-              >
-                <HiShieldCheck className="text-violet-400" size={18} />
-              </div>
-              <div>
-                <p style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 500 }}>Retention Rate</p>
-                <p className="font-display font-bold text-white" style={{ fontSize: '1.1rem', letterSpacing: '-0.03em' }}>94.2%</p>
-                <p style={{ fontSize: '0.7rem', color: '#a78bfa', fontWeight: 600 }}>Industry avg: 72%</p>
-              </div>
-            </div>
-          </FloatingCard>
-
-          {/* Browser frame */}
-          <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative rounded-3xl overflow-hidden preview-glow"
-            style={{ border: '1px solid rgba(255,255,255,0.09)' }}
-          >
-            {/* Browser chrome bar */}
-            <div
-              className="flex items-center gap-3 px-5 py-3"
-              style={{
-                background: 'rgba(8,14,26,0.97)',
-                borderBottom: '1px solid rgba(255,255,255,0.07)',
-              }}
-            >
-              {/* Traffic lights */}
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(239,68,68,0.65)' }} />
-                <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(245,158,11,0.65)' }} />
-                <div className="w-3 h-3 rounded-full" style={{ background: 'rgba(16,185,129,0.65)' }} />
-              </div>
-              {/* URL bar */}
-              <div className="flex-1 flex justify-center">
-                <div
-                  className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs max-w-xs w-full justify-center"
-                  style={{
-                    background: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    color: '#64748b',
-                  }}
-                >
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  app.gymflow.io/dashboard
-                </div>
-              </div>
-              {/* Window controls */}
-              <div className="flex gap-1.5">
-                <div className="w-7 h-4 rounded" style={{ background: 'rgba(255,255,255,0.05)' }} />
-                <div className="w-7 h-4 rounded" style={{ background: 'rgba(255,255,255,0.05)' }} />
-              </div>
-            </div>
-
-            {/* Dashboard screenshot */}
-            <img
-              src={gymDashImg}
-              alt="GymFlow Dashboard — AI-powered gym management platform"
-              className="w-full object-cover object-top block"
-              style={{ maxHeight: '520px' }}
-            />
-
-            {/* Bottom fade into background */}
-            <div
-              className="absolute bottom-0 left-0 right-0 pointer-events-none"
-              style={{
-                height: '120px',
-                background: 'linear-gradient(to top, rgba(8,14,26,0.75) 0%, transparent 100%)',
-              }}
-            />
-          </motion.div>
-        </motion.div>
-      </motion.div>
-    </section>
+    </svg>
   );
 };
 
-export default HeroSection;
+/* ─── Dashboard Mockup ─────────────────────────────────────── */
+const DashboardMockup = () => {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 2000);
+    return () => clearInterval(id);
+  }, []);
+
+  const revenueData = [42, 55, 48, 62, 58, 74, 68, 80, 72, 89, 84, 95];
+  const attendanceData = [65, 72, 58, 80, 74, 88, 70, 92, 85, 76, 90, 83];
+  const barData = [40, 65, 50, 75, 60, 85, 70];
+
+  return (
+    <motion.div
+      className="animate-float"
+      style={{
+        background: 'rgba(8,12,28,0.96)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: '20px',
+        overflow: 'hidden',
+        boxShadow: '0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04), 0 0 80px rgba(34,197,94,0.06)',
+        width: '100%',
+        maxWidth: '580px',
+        position: 'relative',
+      }}
+    >
+      {/* Window chrome */}
+      <div style={{
+        background: 'rgba(255,255,255,0.03)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        padding: '12px 18px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+      }}>
+        <div style={{ display:'flex', gap:'6px' }}>
+          {['#ff5f57','#ffbd2e','#28c840'].map((c,i) => (
+            <div key={i} style={{ width:10, height:10, borderRadius:'50%', background:c, opacity:0.8 }}/>
+          ))}
+        </div>
+        <div style={{
+          flex:1, textAlign:'center',
+          fontSize:'0.72rem', color:'#475569',
+          fontFamily:'Inter, monospace',
+        }}>
+          gymflow.app/dashboard
+        </div>
+        <div style={{ display:'flex', gap:'4px' }}>
+          <div style={{ width:16, height:16, borderRadius:'4px', background:'rgba(34,197,94,0.12)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+            <div style={{ width:6, height:6, borderRadius:'50%', background:'#22c55e', animation:'blink 1.5s ease-in-out infinite' }}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Dashboard body */}
+      <div style={{ padding:'16px', display:'flex', flexDirection:'column', gap:'12px' }}>
+
+        {/* Top stats row */}
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:'8px' }}>
+          {[
+            { label:'Total Members', val:'2,847', change:'+12%', color:'#22c55e' },
+            { label:'Revenue',       val:'$48.2K', change:'+8.4%', color:'#3b82f6' },
+            { label:'Attendance',    val:'94.2%', change:'+3.1%', color:'#a855f7' },
+            { label:'Active Plans',  val:'1,204', change:'+5.7%', color:'#f59e0b' },
+          ].map(s => (
+            <div key={s.label} style={{
+              background:'rgba(255,255,255,0.04)',
+              border:'1px solid rgba(255,255,255,0.06)',
+              borderRadius:'10px',
+              padding:'10px',
+            }}>
+              <div style={{ fontSize:'0.6rem', color:'#475569', marginBottom:'4px', fontWeight:500 }}>{s.label}</div>
+              <div style={{ fontSize:'0.9rem', fontWeight:700, color:'#f1f5f9', letterSpacing:'-0.03em' }}>{s.val}</div>
+              <div style={{ fontSize:'0.6rem', color:s.color, marginTop:'2px', fontWeight:600 }}>{s.change}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Charts row */}
+        <div style={{ display:'grid', gridTemplateColumns:'1.4fr 1fr', gap:'8px' }}>
+          {/* Revenue chart */}
+          <div style={{
+            background:'rgba(255,255,255,0.03)',
+            border:'1px solid rgba(255,255,255,0.06)',
+            borderRadius:'12px',
+            padding:'14px',
+          }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px' }}>
+              <div>
+                <div style={{ fontSize:'0.65rem', color:'#475569', fontWeight:500 }}>Monthly Revenue</div>
+                <div style={{ fontSize:'1rem', fontWeight:700, color:'#f1f5f9', letterSpacing:'-0.04em' }}>$48,200</div>
+              </div>
+              <span style={{ fontSize:'0.6rem', background:'rgba(34,197,94,0.12)', color:'#22c55e', padding:'2px 7px', borderRadius:'999px', fontWeight:600 }}>↑ 8.4%</span>
+            </div>
+            <Sparkline points={revenueData} color="#22c55e" w={160} h={44}/>
+          </div>
+
+          {/* Bar chart */}
+          <div style={{
+            background:'rgba(255,255,255,0.03)',
+            border:'1px solid rgba(255,255,255,0.06)',
+            borderRadius:'12px',
+            padding:'14px',
+          }}>
+            <div style={{ fontSize:'0.65rem', color:'#475569', fontWeight:500, marginBottom:'4px' }}>Weekly Check-ins</div>
+            <div style={{ fontSize:'1rem', fontWeight:700, color:'#f1f5f9', letterSpacing:'-0.04em', marginBottom:'8px' }}>1,482</div>
+            <BarChart data={barData} color="#3b82f6" height={44}/>
+          </div>
+        </div>
+
+        {/* Members + Notifications row */}
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px' }}>
+          {/* Member list */}
+          <div style={{
+            background:'rgba(255,255,255,0.03)',
+            border:'1px solid rgba(255,255,255,0.06)',
+            borderRadius:'12px',
+            padding:'12px',
+          }}>
+            <div style={{ fontSize:'0.65rem', color:'#475569', fontWeight:600, marginBottom:'8px', textTransform:'uppercase', letterSpacing:'0.05em' }}>Recent Members</div>
+            {[
+              { name:'Sarah Johnson', tag:'Premium', color:'#22c55e' },
+              { name:'Marcus Chen',   tag:'Basic',   color:'#3b82f6' },
+              { name:'Aisha Patel',   tag:'Elite',   color:'#a855f7' },
+            ].map((m,i) => (
+              <div key={i} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'5px 0', borderBottom: i<2 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+                <div style={{
+                  width:26, height:26, borderRadius:'50%',
+                  background: `linear-gradient(135deg, ${m.color}44, ${m.color}22)`,
+                  border:`1px solid ${m.color}33`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  fontSize:'0.6rem', fontWeight:700, color:m.color, flexShrink:0,
+                }}>
+                  {m.name.split(' ').map(w=>w[0]).join('')}
+                </div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontSize:'0.65rem', fontWeight:600, color:'#e2e8f0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{m.name}</div>
+                </div>
+                <span style={{ fontSize:'0.55rem', background:`${m.color}18`, color:m.color, padding:'1px 5px', borderRadius:'4px', fontWeight:600, flexShrink:0 }}>{m.tag}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Notifications */}
+          <div style={{
+            background:'rgba(255,255,255,0.03)',
+            border:'1px solid rgba(255,255,255,0.06)',
+            borderRadius:'12px',
+            padding:'12px',
+          }}>
+            <div style={{ fontSize:'0.65rem', color:'#475569', fontWeight:600, marginBottom:'8px', textTransform:'uppercase', letterSpacing:'0.05em' }}>Live Activity</div>
+            {[
+              { msg:'New member joined Elite plan', time:'2m ago', dot:'#22c55e' },
+              { msg:'Payment processed: $149', time:'5m ago', dot:'#3b82f6' },
+              { msg:'Trainer slot booked: 6PM', time:'8m ago', dot:'#f59e0b' },
+            ].map((n,i) => (
+              <div key={i} style={{ display:'flex', gap:'7px', padding:'5px 0', borderBottom: i<2 ? '1px solid rgba(255,255,255,0.04)' : 'none', alignItems:'flex-start' }}>
+                <div style={{ width:6, height:6, borderRadius:'50%', background:n.dot, marginTop:'4px', flexShrink:0, boxShadow:`0 0 6px ${n.dot}80` }}/>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:'0.6rem', color:'#cbd5e1', lineHeight:1.4 }}>{n.msg}</div>
+                  <div style={{ fontSize:'0.55rem', color:'#475569', marginTop:'1px' }}>{n.time}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Calendar strip */}
+        <div style={{
+          background:'rgba(255,255,255,0.03)',
+          border:'1px solid rgba(255,255,255,0.06)',
+          borderRadius:'12px',
+          padding:'12px',
+          display:'flex',
+          gap:'6px',
+          alignItems:'center',
+        }}>
+          <div style={{ fontSize:'0.6rem', color:'#475569', fontWeight:600, marginRight:'4px', whiteSpace:'nowrap' }}>This Week</div>
+          {['M','T','W','T','F','S','S'].map((d,i) => (
+            <div key={i} style={{
+              flex:1, textAlign:'center',
+              padding:'6px 4px',
+              borderRadius:'8px',
+              background: i===2 ? 'rgba(34,197,94,0.15)' : 'transparent',
+              border: i===2 ? '1px solid rgba(34,197,94,0.3)' : '1px solid transparent',
+            }}>
+              <div style={{ fontSize:'0.55rem', color: i===2 ? '#22c55e' : '#475569', fontWeight:600 }}>{d}</div>
+              <div style={{ fontSize:'0.65rem', fontWeight:700, color: i===2 ? '#22c55e' : '#64748b', marginTop:'2px' }}>{i+18}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Green bottom glow */}
+      <div style={{
+        position:'absolute', bottom:0, left:0, right:0, height:'60px', pointerEvents:'none',
+        background:'linear-gradient(0deg, rgba(34,197,94,0.04) 0%, transparent 100%)',
+      }}/>
+    </motion.div>
+  );
+};
+
+/* ─── Counter animation ────────────────────────────────────── */
+const Counter = ({ target, suffix = '', duration = 2000 }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const observed = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !observed.current) {
+        observed.current = true;
+        const startTime = performance.now();
+        const update = (now) => {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setCount(Math.floor(eased * target));
+          if (progress < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+      }
+    }, { threshold: 0.4 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target, duration]);
+
+  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+};
+
+/* ─── Hero Section ─────────────────────────────────────────── */
+export default function HeroSection() {
+  return (
+    <section
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        position: 'relative',
+        overflow: 'hidden',
+        paddingTop: '80px',
+      }}
+    >
+      {/* Grid bg */}
+      <div
+        className="grid-bg"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          opacity: 0.5,
+        }}
+      />
+
+      {/* Green top glow */}
+      <div style={{
+        position:'absolute', top:'-10%', left:'50%', transform:'translateX(-50%)',
+        width:'900px', height:'500px', pointerEvents:'none',
+        background:'radial-gradient(ellipse at center, rgba(34,197,94,0.12) 0%, transparent 65%)',
+        filter:'blur(2px)',
+      }}/>
+
+      {/* Side orbs */}
+      <div className="orb orb-green" style={{ top:'20%', left:'-8%', width:'500px', height:'500px' }}/>
+      <div className="orb orb-blue"  style={{ bottom:'10%', right:'-5%', width:'400px', height:'400px' }}/>
+
+      <div className="container" style={{ position:'relative', zIndex:1, paddingTop:'40px', paddingBottom:'80px' }}>
+        <div style={{
+          display:'grid',
+          gridTemplateColumns:'1fr 1fr',
+          gap:'60px',
+          alignItems:'center',
+        }}
+        className="hero-grid"
+        >
+          {/* Left column */}
+          <motion.div
+            initial={{ opacity:0, y:30 }}
+            animate={{ opacity:1, y:0 }}
+            transition={{ duration:0.7, ease:[0.16,1,0.3,1] }}
+          >
+            {/* Badge */}
+            <div className="badge" style={{ marginBottom:'24px' }}>
+              <div style={{
+                width:7, height:7, borderRadius:'50%', background:'#22c55e',
+                boxShadow:'0 0 8px rgba(34,197,94,0.8)',
+                animation:'blink 1.5s ease-in-out infinite',
+              }}/>
+              AI-Powered Platform
+            </div>
+
+            {/* Headline */}
+            <h1
+              className="heading-xl"
+              style={{ color:'#f1f5f9', marginBottom:'16px' }}
+            >
+              The Complete{' '}
+              <span className="gradient-text">AI Platform</span>
+              {' '}for Modern Gyms
+            </h1>
+
+            {/* Subtitle */}
+            <p style={{
+              fontSize:'1.05rem',
+              color:'#64748b',
+              lineHeight:1.8,
+              marginBottom:'36px',
+              maxWidth:'480px',
+              fontWeight:400,
+            }}>
+              GymFlow helps gyms automate memberships, attendance, billing, trainer scheduling and analytics with AI-powered insights.
+            </p>
+
+            {/* CTA Buttons */}
+            <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginBottom:'48px' }}>
+              <Link to="/register" className="btn-primary" style={{ padding:'13px 26px', fontSize:'0.95rem' }}>
+                Start Free Trial
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </Link>
+              <button
+                className="btn-secondary"
+                style={{ padding:'13px 26px', fontSize:'0.95rem' }}
+                onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior:'smooth' })}
+              >
+                <div style={{
+                  width:30, height:30, borderRadius:'50%',
+                  background:'rgba(34,197,94,0.1)',
+                  border:'1px solid rgba(34,197,94,0.25)',
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                }}>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#22c55e">
+                    <polygon points="5,3 19,12 5,21"/>
+                  </svg>
+                </div>
+                Watch Demo
+              </button>
+            </div>
+
+            {/* Stats strip */}
+            <div style={{
+              display:'flex', gap:'32px', flexWrap:'wrap',
+              paddingTop:'32px',
+              borderTop:'1px solid rgba(255,255,255,0.06)',
+            }}>
+              {[
+                { val:2500, suffix:'+', label:'Gyms' },
+                { val:1200000, suffix:'+', label:'Members' },
+                { val:99.9, suffix:'%', label:'Uptime', isFloat:true },
+                { val:34, suffix:'%', label:'Revenue ↑' },
+              ].map(s => (
+                <div key={s.label}>
+                  <div style={{
+                    fontSize:'1.6rem', fontWeight:800,
+                    color:'#f1f5f9', letterSpacing:'-0.04em',
+                    fontFamily:"'Plus Jakarta Sans', sans-serif",
+                  }}>
+                    {s.isFloat ? '99.9%' : <><Counter target={s.val} suffix={s.suffix}/></>}
+                  </div>
+                  <div style={{ fontSize:'0.78rem', color:'#475569', fontWeight:500, marginTop:'2px' }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right column – Dashboard mockup */}
+          <motion.div
+            initial={{ opacity:0, x:40 }}
+            animate={{ opacity:1, x:0 }}
+            transition={{ duration:0.8, delay:0.2, ease:[0.16,1,0.3,1] }}
+            style={{ display:'flex', justifyContent:'center' }}
+          >
+            <DashboardMockup />
+          </motion.div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
+        }
+        @media (max-width: 900px) {
+          .hero-grid {
+            grid-template-columns: 1fr !important;
+            gap: 48px !important;
+          }
+        }
+        @media (max-width: 600px) {
+          .hero-grid { gap: 32px !important; }
+        }
+      `}</style>
+    </section>
+  );
+}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiOutlineSearch, HiOutlineFilter, HiOutlinePlus, HiOutlineDownload, HiOutlinePencil, HiOutlineTrash, HiOutlineX } from 'react-icons/hi';
+import { HiOutlineFilter, HiOutlinePlus, HiOutlineDownload, HiOutlinePencil, HiOutlineTrash, HiOutlineX } from 'react-icons/hi';
+import PageToolbar from '../../components/common/PageToolbar';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Table from '../../components/common/Table';
 import Badge from '../../components/common/Badge';
@@ -199,6 +200,24 @@ const DeleteConfirmModal = ({ member, onClose, onDeleted }) => {
   );
 };
 
+// ─── chipStyle helper ─────────────────────────────────────────────────────────
+const chipStyle = (active, color) => ({
+  padding: '3px 10px',
+  borderRadius: 6,
+  fontSize: '0.72rem',
+  fontWeight: 600,
+  cursor: 'pointer',
+  border: 'none',
+  whiteSpace: 'nowrap',
+  transition: 'all 0.15s',
+  background: active
+    ? color === 'emerald' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)'
+    : 'transparent',
+  color: active
+    ? color === 'emerald' ? '#10B981' : '#60A5FA'
+    : '#64748B',
+});
+
 // ─── Members Page ─────────────────────────────────────────────────────────────
 const MembersPage = () => {
   const [members, setMembers]         = useState([]);
@@ -330,23 +349,21 @@ const MembersPage = () => {
 
   return (
     <DashboardLayout title="Members" breadcrumb="GymFlow HQ · Members">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-slate-400 text-sm">
-              {loading ? 'Loading…' : `${filtered.length} of ${members.length} members`}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="secondary" size="sm" icon={<HiOutlineDownload size={16} />}>
-              Export
-            </Button>
-            <Button size="sm" icon={<HiOutlinePlus size={16} />} onClick={() => setAddModal(true)}>
-              Add Member
-            </Button>
-          </div>
-        </div>
+      <div className="space-y-5">
+        {/* Toolbar */}
+        <PageToolbar
+          title="Members"
+          subtitle={loading ? 'Loading…' : `${filtered.length} of ${members.length} members`}
+          search={search}
+          onSearch={setSearch}
+          searchPlaceholder="Search members…"
+          actions={
+            <>
+              <PageToolbar.Btn icon={<HiOutlineDownload size={14} />}>Export</PageToolbar.Btn>
+              <PageToolbar.Btn variant="primary" icon={<HiOutlinePlus size={14} />} onClick={() => setAddModal(true)}>Add Member</PageToolbar.Btn>
+            </>
+          }
+        />
 
         {/* Fetch error */}
         {fetchError && (
@@ -356,58 +373,38 @@ const MembersPage = () => {
           </div>
         )}
 
-        {/* Filters */}
-        <div className="glass rounded-2xl p-4 flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 min-w-48">
-            <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <input
-              type="text"
-              placeholder="Search members…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 input-focus"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <HiOutlineFilter className="text-slate-400" size={16} />
-            <span className="text-slate-400 text-sm">Status:</span>
+        {/* Filter chips */}
+        <div style={{ display:'flex', alignItems:'center', gap:16, flexWrap:'wrap' }}>
+          <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+            <HiOutlineFilter size={13} style={{ color:'#64748B', flexShrink:0 }} />
+            <span style={{ fontSize:'0.75rem', color:'#64748B', whiteSpace:'nowrap' }}>Status:</span>
             {['All', 'Active', 'Expired', 'Suspended'].map((s) => (
               <button
                 key={s}
                 onClick={() => setFilterStatus(s)}
-                className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
-                  filterStatus === s ? 'bg-emerald-500/20 text-emerald-400' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                {s}
-              </button>
+                style={chipStyle(filterStatus === s, 'emerald')}
+              >{s}</button>
             ))}
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400 text-sm">Plan:</span>
+          <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+            <span style={{ fontSize:'0.75rem', color:'#64748B', whiteSpace:'nowrap' }}>Plan:</span>
             {['All', 'Basic', 'Standard', 'Premium', 'Elite'].map((p) => (
               <button
                 key={p}
                 onClick={() => setFilterPlan(p)}
-                className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
-                  filterPlan === p ? 'bg-blue-500/20 text-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                {p}
-              </button>
+                style={chipStyle(filterPlan === p, 'blue')}
+              >{p}</button>
             ))}
           </div>
         </div>
 
         {/* Table */}
-        <div className="glass rounded-2xl overflow-hidden">
+        <div className="glass rounded-2xl" style={{ overflowX: 'auto' }}>
           {loading ? (
             <div className="flex items-center justify-center py-20 text-slate-500 text-sm">Loading members…</div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-              <HiOutlineSearch size={40} className="mb-3 opacity-40" />
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3 opacity-40"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
               <p className="text-sm">{members.length === 0 ? 'No members yet. Add your first member!' : 'No members match your search.'}</p>
               {members.length === 0 && (
                 <button onClick={() => setAddModal(true)} className="mt-4 text-emerald-400 hover:text-emerald-300 text-sm underline">Add Member</button>

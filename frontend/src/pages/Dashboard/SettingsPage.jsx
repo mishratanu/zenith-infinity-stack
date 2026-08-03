@@ -50,7 +50,7 @@ const SettingsPage = () => {
         </div>
 
         {/* Content */}
-        <div className="flex-1">
+        <div className="flex-1" style={{ minWidth: 0 }}>
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}

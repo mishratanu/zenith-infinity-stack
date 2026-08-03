@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, LineChart, Line } from 'recharts';
 import { HiOutlineDownload, HiOutlineChartBar } from 'react-icons/hi';
+import PageToolbar from '../../components/common/PageToolbar';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import ChartCard from '../../components/common/ChartCard';
 import Button from '../../components/common/Button';
@@ -28,18 +29,21 @@ const CHURN_DATA = [
 const ReportsPage = () => {
   return (
     <DashboardLayout title="Reports" breadcrumb="GymFlow HQ · Reports">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <p className="text-slate-400 text-sm">December 2024 — Year overview</p>
-          <div className="flex gap-3">
-            <Button variant="secondary" size="sm" icon={<HiOutlineDownload size={16} />}>Export PDF</Button>
-            <Button variant="secondary" size="sm" icon={<HiOutlineDownload size={16} />}>Export CSV</Button>
-          </div>
-        </div>
+        <PageToolbar
+          title="Reports"
+          subtitle="December 2024 — Year overview"
+          actions={
+            <>
+              <PageToolbar.Btn icon={<HiOutlineDownload size={14} />}>Export PDF</PageToolbar.Btn>
+              <PageToolbar.Btn icon={<HiOutlineDownload size={14} />}>Export CSV</PageToolbar.Btn>
+            </>
+          }
+        />
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:20 }}>
           <StatsCard title="Annual Revenue" value={528000} format="currency" prefix="$" change={22.4} icon={<HiOutlineChartBar size={22} />} color="#10B981" />
           <StatsCard title="Member Growth" value={22.3} suffix="%" change={8.1} icon={<HiOutlineChartBar size={22} />} color="#3B82F6" />
           <StatsCard title="Avg Churn Rate" value={2.1} suffix="%" change={-1.2} icon={<HiOutlineChartBar size={22} />} color="#F59E0B" />

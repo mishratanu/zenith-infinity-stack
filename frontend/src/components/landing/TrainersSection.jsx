@@ -1,71 +1,171 @@
+import { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useAnimateOnScroll } from '../../hooks/useAnimateOnScroll';
-import { TRAINERS } from '../../utils/data';
 
-const TrainersSection = () => {
-  const { ref, isVisible } = useAnimateOnScroll(0.1);
+function useInView(threshold = 0.1) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [threshold]);
+  return { ref, visible };
+}
+
+const TRAINERS = [
+  {
+    initials: 'MK',
+    name: 'Marcus King',
+    specialty: 'Strength & Conditioning',
+    exp: '8 years',
+    rating: 4.9,
+    members: 42,
+    color: '#22c55e',
+    tags: ['HIIT', 'Powerlifting', 'Sports'],
+  },
+  {
+    initials: 'AP',
+    name: 'Aisha Patel',
+    specialty: 'Yoga & Mindfulness',
+    exp: '6 years',
+    rating: 4.8,
+    members: 38,
+    color: '#a855f7',
+    tags: ['Yoga', 'Pilates', 'Meditation'],
+  },
+  {
+    initials: 'JR',
+    name: 'James Rodriguez',
+    specialty: 'Cardio & Endurance',
+    exp: '10 years',
+    rating: 4.9,
+    members: 55,
+    color: '#3b82f6',
+    tags: ['Running', 'Cycling', 'CrossFit'],
+  },
+];
+
+export default function TrainersSection() {
+  const { ref, visible } = useInView(0.1);
 
   return (
-    <section id="trainers" className="py-32 relative overflow-hidden">
-      <div className="section-divider absolute top-0 left-1/2 -translate-x-1/2 w-2/3 pointer-events-none" />
-      
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div ref={ref} className="text-center mb-16">
-          <motion.h2
-            initial={{ opacity: 0, y: 22 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display font-bold text-white mb-4"
-            style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', letterSpacing: '-0.04em' }}
+    <section id="trainers" className="section" style={{ background: 'rgba(10,15,30,0.4)' }}>
+      <div className="section-divider" style={{ position:'absolute', top:0, left:'10%', right:'10%' }}/>
+      <div style={{
+        position:'absolute', inset:0, pointerEvents:'none',
+        background:'radial-gradient(ellipse 60% 50% at 50% 100%, rgba(34,197,94,0.05) 0%, transparent 60%)',
+      }}/>
+
+      <div className="container" style={{ position:'relative' }}>
+        {/* Header */}
+        <div ref={ref} style={{ textAlign:'center', maxWidth:'600px', margin:'0 auto 72px' }}>
+          <motion.span
+            className="badge"
+            initial={{ opacity:0, y:12 }} animate={visible ? { opacity:1, y:0 } : {}}
+            style={{ marginBottom:'20px' }}
           >
-            Meet Our Expert Trainers
+            Expert Trainers
+          </motion.span>
+          <motion.h2
+            className="heading-lg"
+            initial={{ opacity:0, y:20 }} animate={visible ? { opacity:1, y:0 } : {}}
+            transition={{ delay:0.08 }}
+            style={{ color:'#f1f5f9', marginBottom:'16px' }}
+          >
+            World-class coaches,{' '}
+            <span className="gradient-text">managed effortlessly</span>
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="max-w-2xl mx-auto text-slate-400 text-lg"
+            initial={{ opacity:0, y:16 }} animate={visible ? { opacity:1, y:0 } : {}}
+            transition={{ delay:0.16 }}
+            style={{ color:'#64748b', fontSize:'1.05rem', lineHeight:1.75 }}
           >
-            Train with industry-leading professionals dedicated to helping you achieve your fitness goals.
+            GymFlow gives your trainers beautiful tools to manage schedules, track progress, and delight members.
           </motion.p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {TRAINERS.slice(0, 3).map((trainer, i) => (
+        {/* Cards */}
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'20px' }} className="trainers-grid">
+          {TRAINERS.map((t, i) => (
             <motion.div
-              key={trainer.id}
-              initial={{ opacity: 0, y: 32 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.55, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card rounded-3xl p-6 hover:border-emerald-500/30 transition-colors duration-300 group"
+              key={t.name}
+              initial={{ opacity:0, y:28 }}
+              animate={visible ? { opacity:1, y:0 } : {}}
+              transition={{ duration:0.55, delay:0.1 + i*0.09, ease:[0.16,1,0.3,1] }}
+              style={{
+                background:'rgba(255,255,255,0.025)',
+                border:'1px solid rgba(255,255,255,0.07)',
+                borderRadius:'20px',
+                padding:'28px',
+                position:'relative',
+                overflow:'hidden',
+                transition:'all 0.3s ease',
+                cursor:'default',
+              }}
+              whileHover={{ y: -4, borderColor: `${t.color}33` }}
             >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-xl font-bold text-white shadow-lg">
-                  {trainer.avatar}
+              {/* Top shimmer */}
+              <div style={{
+                position:'absolute', top:0, left:0, right:0, height:'1px',
+                background:`linear-gradient(90deg, transparent, ${t.color}50, transparent)`,
+              }}/>
+
+              {/* Avatar + name */}
+              <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'20px' }}>
+                <div style={{
+                  width:52, height:52, borderRadius:'50%',
+                  background:`linear-gradient(135deg, ${t.color} 0%, ${t.color}88 100%)`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  fontSize:'0.9rem', fontWeight:700, color:'#050816',
+                  border:`2px solid ${t.color}40`,
+                  boxShadow:`0 4px 14px ${t.color}30`,
+                  flexShrink:0,
+                }}>
+                  {t.initials}
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white font-display">{trainer.name}</h3>
-                  <p className="text-emerald-400 text-sm font-medium">{trainer.specialty}</p>
+                  <div style={{ fontSize:'0.95rem', fontWeight:700, color:'#f1f5f9', letterSpacing:'-0.02em', fontFamily:"'Plus Jakarta Sans',sans-serif" }}>{t.name}</div>
+                  <div style={{ fontSize:'0.75rem', color:t.color, fontWeight:500, marginTop:'2px' }}>{t.specialty}</div>
                 </div>
               </div>
-              <div className="space-y-2 mt-4 pt-4 border-t border-white/5">
-                <div className="flex justify-between text-sm">
-                  <span className="text-slate-400">Experience</span>
-                  <span className="text-white font-medium">{trainer.experience}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-slate-400">Rating</span>
-                  <span className="text-white font-medium flex items-center gap-1">
-                    ★ {trainer.rating}
-                  </span>
-                </div>
+
+              {/* Stats */}
+              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'10px', marginBottom:'16px' }}>
+                {[
+                  { label:'Experience', val:t.exp },
+                  { label:'Members', val:t.members },
+                  { label:'Rating', val:`⭐ ${t.rating}` },
+                ].map(s => (
+                  <div key={s.label} style={{
+                    background:'rgba(255,255,255,0.03)', borderRadius:'10px', padding:'10px 8px', textAlign:'center',
+                  }}>
+                    <div style={{ fontSize:'0.7rem', fontWeight:700, color:'#f1f5f9' }}>{s.val}</div>
+                    <div style={{ fontSize:'0.58rem', color:'#334155', marginTop:'2px' }}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tags */}
+              <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
+                {t.tags.map(tag => (
+                  <span key={tag} style={{
+                    padding:'3px 9px', borderRadius:'999px', fontSize:'0.65rem', fontWeight:600,
+                    background:`${t.color}14`, color:t.color,
+                    border:`1px solid ${t.color}25`,
+                  }}>{tag}</span>
+                ))}
               </div>
             </motion.div>
           ))}
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 900px) { .trainers-grid { grid-template-columns: repeat(2,1fr) !important; } }
+        @media (max-width: 560px) { .trainers-grid { grid-template-columns: 1fr !important; } }
+      `}</style>
     </section>
   );
-};
-
-export default TrainersSection;
+}

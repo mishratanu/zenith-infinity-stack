@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import ChartCard from '../../components/common/ChartCard';
 import Button from '../../components/common/Button';
+import PageToolbar from '../../components/common/PageToolbar';
 import { MEMBERSHIP_PLANS, MEMBERSHIP_DISTRIBUTION } from '../../utils/data';
 
 const PlanCard = ({ plan }) => (
@@ -56,13 +57,16 @@ const PlanCard = ({ plan }) => (
 const PlansPage = () => {
   return (
     <DashboardLayout title="Membership Plans" breadcrumb="GymFlow HQ · Plans">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <p className="text-slate-400 text-sm">4 active plans</p>
-          <Button size="sm" icon={<HiOutlinePlus size={16} />}>Create Plan</Button>
-        </div>
+      <div className="space-y-5">
+        <PageToolbar
+          title="Membership Plans"
+          subtitle="4 active plans"
+          actions={
+            <PageToolbar.Btn variant="primary" icon={<HiOutlinePlus size={14} />}>Create Plan</PageToolbar.Btn>
+          }
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:20 }}>
           {MEMBERSHIP_PLANS.map((plan) => (
             <PlanCard key={plan.id} plan={plan} />
           ))}
